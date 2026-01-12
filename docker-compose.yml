@@ -1,0 +1,31 @@
+services:
+  pocketbase_initiactive:
+    image: ghcr.io/muchobien/pocketbase:latest
+    container_name: pocketbase_initiactive
+    #ports:
+    # - "8090:8090"
+    environment:
+      - PB_ENCRYPTION_KEY=${PB_ENCRYPTION_KEY}
+      # Variables pour créer automatiquement le superuser
+      - POCKETBASE_ADMIN_EMAIL=${POCKETBASE_ADMIN_EMAIL}
+      - POCKETBASE_ADMIN_PASSWORD=${POCKETBASE_ADMIN_PASSWORD}
+      # Variables pour le reverse proxy automatique
+      - VIRTUAL_HOST=initiactive.digiconseil.fr
+      - LETSENCRYPT_HOST=initiactive.digiconseil.fr
+      - LETSENCRYPT_EMAIL=support@digiconseil.fr
+    volumes:
+      - initiactive_pb_data:/pb_data
+      - initiactive_pb_public:/pb_public
+    restart: unless-stopped
+    command:
+      - --encryptionEnv=PB_ENCRYPTION_KEY
+      #- --dev
+
+volumes:
+  initiactive_pb_data:
+  initiactive_pb_public:
+
+networks:
+  default:
+    name: web
+    external: true

@@ -2,35 +2,11 @@ version: '3.8'
 
 services:
   pocketbase:
-    deploy:
-      replicas: 1
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-      labels:
-        - "traefik.enable=true"
-        - "traefik.docker.network=traefik"
-        - "traefik.http.routers.pocketbase-initiactive.rule=Host(`initiactive.digiconseil.fr`)"
-        - "traefik.http.routers.pocketbase-initiactive.entrypoints=websecure"
-        - "traefik.http.routers.pocketbase-initiactive.tls.certresolver=letsencrypt"
-        - "traefik.http.services.pocketbase-initiactive.loadbalancer.server.port=8090"
     environment:
       - PB_ENCRYPTION_KEY=${PB_ENCRYPTION_KEY}
       - POCKETBASE_ADMIN_EMAIL=${POCKETBASE_ADMIN_EMAIL}
       - POCKETBASE_ADMIN_PASSWORD=${POCKETBASE_ADMIN_PASSWORD}
-    volumes:
-      - pocketbase_data:/pb_data
-      - pocketbase_public:/pb_public
-    networks:
-      - traefik
-
-volumes:
-  pocketbase_data:
-    driver: local
-  pocketbase_public:
-    driver: local
-
-networks:
-  traefik:
-    external: true
+    command:
+      - serve
+      - --http=0.0.0.0:8090
+      - --encryptionEnv=PB_ENCRYPTION_KEY
